@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
+import { useMounted } from "@/hooks/useMounted";
 import { educationData, awardsData, certificationsData, leadershipData } from "@/data/credentials";
 import {
   Award,
@@ -41,11 +41,7 @@ interface LightboxItem {
 export function CredentialsSection() {
   const { language, t } = useLanguage();
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   // Build a unified list of viewable certificates (Awards & Certifications that have an image)
   const allViewableItems: LightboxItem[] = [
@@ -105,8 +101,14 @@ export function CredentialsSection() {
       document.body.style.overflow = "hidden";
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") setSelectedItemIndex(null);
-        if (e.key === "ArrowLeft") handlePrevItem();
-        if (e.key === "ArrowRight") handleNextItem();
+        if (e.key === "ArrowLeft")
+          setSelectedItemIndex((prev) =>
+            prev !== null ? (prev - 1 + allViewableItems.length) % allViewableItems.length : 0
+          );
+        if (e.key === "ArrowRight")
+          setSelectedItemIndex((prev) =>
+            prev !== null ? (prev + 1) % allViewableItems.length : 0
+          );
       };
       window.addEventListener("keydown", handleKeyDown);
       return () => {
@@ -114,7 +116,7 @@ export function CredentialsSection() {
         window.removeEventListener("keydown", handleKeyDown);
       };
     }
-  }, [selectedItemIndex]);
+  }, [selectedItemIndex, allViewableItems.length]);
 
   const languagesList = [
     {

@@ -84,7 +84,6 @@ export function CosmicAtmosphere() {
 
     let particles: Particle[] = [];
     const isMobile = width < 768;
-    const count = isMobile ? Math.min(25, Math.floor((width * height) / 38000)) : Math.min(65, Math.floor((width * height) / 28000));
 
     const initParticles = () => {
       particles = [];

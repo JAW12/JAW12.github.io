@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryShowcaseClient } from "./CategoryShowcaseClient";
 import { categoryEcosystems } from "@/data/projects";
@@ -19,6 +20,67 @@ export async function generateStaticParams() {
   return slugs;
 }
 
+
+// Alias slugs render the same showcase as their canonical category;
+// metadata canonical tags point back to the primary slug.
+const CATEGORY_ALIASES: Record<string, string> = {
+  "ai-automation": "ai",
+  "software-development": "software",
+  "business-development": "business",
+  "market-research": "data",
+  quant: "data",
+  "multimedia-brand-design": "design",
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}): Promise<Metadata> {
+  const { category: rawCategory } = await params;
+  const categoryId = CATEGORY_ALIASES[rawCategory] ?? rawCategory;
+  const ecosystem = categoryEcosystems.find((c) => c.id === categoryId);
+
+  if (!ecosystem) {
+    return {};
+  }
+
+  const title = `${ecosystem.categoryName} Projects | Jem Angkasa Wijaya`;
+  const description = `Explore ${ecosystem.categoryName} projects by Jem Angkasa Wijaya — production work, case studies, and related projects in this category.`;
+  const canonical = `/projects/${ecosystem.id}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: canonical,
+      siteName: "Jem Angkasa Wijaya Portfolio",
+      title,
+      description,
+      images: [
+        {
+          url: "/assets/avatar/og-image.jpg",
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: "Jem Angkasa Wijaya — Portfolio",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/assets/avatar/og-image.jpg"],
+    },
+  };
+}
+
 export default async function CategoryShowcasePage({
   params,
 }: {
@@ -26,13 +88,7 @@ export default async function CategoryShowcasePage({
 }) {
   const { category: rawCategory } = await params;
 
-  // Normalize aliases
-  let categoryId = rawCategory;
-  if (rawCategory === "ai-automation") categoryId = "ai";
-  if (rawCategory === "software-development") categoryId = "software";
-  if (rawCategory === "business-development") categoryId = "business";
-  if (rawCategory === "market-research" || rawCategory === "quant") categoryId = "data";
-  if (rawCategory === "multimedia-brand-design") categoryId = "design";
+  const categoryId = CATEGORY_ALIASES[rawCategory] ?? rawCategory;
 
   const ecosystem = categoryEcosystems.find((c) => c.id === categoryId);
 

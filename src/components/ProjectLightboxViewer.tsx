@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
+import { useMounted } from "@/hooks/useMounted";
 
 interface ProjectLightboxViewerProps {
   isOpen: boolean;
@@ -23,16 +24,19 @@ export function ProjectLightboxViewer({
 }: ProjectLightboxViewerProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    setCurrentIndex(initialIndex);
-    setScale(1);
-  }, [initialIndex, isOpen]);
+  // Reset position/zoom whenever the viewer is (re)opened at a new index
+  // (adjust-state-during-render pattern instead of setState in an effect).
+  const [prevOpenKey, setPrevOpenKey] = useState<string | null>(null);
+  const openKey = isOpen ? `${initialIndex}` : null;
+  if (openKey !== prevOpenKey) {
+    setPrevOpenKey(openKey);
+    if (openKey !== null) {
+      setCurrentIndex(initialIndex);
+      setScale(1);
+    }
+  }
 
   useEffect(() => {
     if (isOpen) {

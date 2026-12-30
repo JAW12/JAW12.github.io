@@ -106,7 +106,7 @@ export function ContactSection() {
 
             <div className="text-right shrink-0">
               <span className="font-mono text-sm sm:text-base text-zinc-400 tracking-widest block font-medium">
-                // EPILOGUE
+                {'// EPILOGUE'}
               </span>
               <span className="font-mono text-xs sm:text-sm text-[#ebdca4] uppercase tracking-wider font-semibold">
                 {language === "id" ? "KOLABORASI & KONTAK" : language === "zh" ? "战略合作与直达联系" : "STRATEGIC INQUIRY"}

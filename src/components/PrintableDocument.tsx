@@ -65,7 +65,320 @@ interface PrintableDocumentProps {
   exportOptions: PdfExportOptions;
 }
 
-export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDocumentProps) {
+// Header Component (Tightened for A4 Landscape)
+function HeaderBar({
+  sectionTitle,
+  categoryBadge,
+  currentPage,
+  totalSlideCount,
+}: {
+  sectionTitle: string;
+  categoryBadge?: string;
+  currentPage: number;
+  totalSlideCount: number;
+}) {
+  return (
+  <div className="flex items-center justify-between pb-1.5 border-b border-zinc-800/80 mb-2 shrink-0">
+    <div className="flex items-center space-x-2">
+      <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+      <span className="text-[11px] font-mono tracking-widest text-zinc-300 uppercase font-semibold">
+        JEM ANGKASA WIJAYA
+      </span>
+      <span className="text-zinc-600 font-mono text-[10px]">/</span>
+      <span className="text-[11px] font-mono text-zinc-400 tracking-wide">{sectionTitle}</span>
+      {categoryBadge && (
+        <span className="text-[9px] font-mono px-2 py-0.2 rounded-full bg-amber-400/10 text-amber-400 border border-amber-400/30 uppercase tracking-widest font-semibold ml-1">
+          {categoryBadge}
+        </span>
+      )}
+    </div>
+    <div className="flex items-center space-x-2 font-mono text-[10px]">
+      <span className="text-zinc-500 uppercase tracking-widest">PORTFOLIO DOSSIER</span>
+      <span className="px-2 py-0.5 rounded bg-zinc-800/90 text-amber-400 font-bold border border-amber-400/20">
+        PAGE {String(currentPage).padStart(2, "0")} / {String(totalSlideCount).padStart(2, "0")}
+      </span>
+    </div>
+  </div>
+  );
+}
+
+// Footer Component: Verified Clickable Contact Strip (Without redundant Slide XX of 26)
+function FooterBar() {
+  return (
+  <div className="pt-1.5 border-t border-zinc-800/80 flex items-center justify-between text-[10px] font-mono text-zinc-400 mt-1.5 shrink-0">
+    <div className="flex items-center space-x-1.5 text-zinc-300">
+      <span className="font-semibold text-amber-400">JEM ANGKASA WIJAYA, S.KOM.</span>
+      <span className="text-zinc-600">·</span>
+      <span className="text-zinc-400">Surabaya, Indonesia</span>
+    </div>
+
+    <div className="flex items-center space-x-3 text-[9.5px]">
+      <a
+        href="mailto:jemangkasa.work@gmail.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center space-x-1 text-zinc-300 hover:text-amber-300 transition-colors"
+      >
+        <Mail className="w-3 h-3 text-amber-400" />
+        <span>jemangkasa.work@gmail.com</span>
+      </a>
+      <span className="text-zinc-700">|</span>
+      <a
+        href="https://wa.me/6281273567384"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center space-x-1 text-zinc-300 hover:text-emerald-300 transition-colors"
+      >
+        <Phone className="w-3 h-3 text-emerald-400" />
+        <span>+6281273567384</span>
+      </a>
+      <span className="text-zinc-700">|</span>
+      <a
+        href="https://linkedin.com/in/jem-angkasa-wijaya"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center space-x-1 text-zinc-300 hover:text-sky-300 transition-colors"
+      >
+        <LinkedinIcon className="w-3 h-3 text-sky-400" />
+        <span>/in/jem-angkasa-wijaya</span>
+      </a>
+      <span className="text-zinc-700">|</span>
+      <a
+        href="https://github.com/JAW12"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center space-x-1 text-zinc-300 hover:text-white transition-colors"
+      >
+        <GithubIcon className="w-3 h-3 text-zinc-300" />
+        <span>github.com/JAW12</span>
+      </a>
+      <span className="text-zinc-700">|</span>
+      <a
+        href="https://JAW12.github.io"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center space-x-1 text-zinc-300 hover:text-amber-300 transition-colors"
+      >
+        <Globe className="w-3 h-3 text-amber-400" />
+        <span>JAW12.github.io</span>
+      </a>
+    </div>
+  </div>
+  );
+}
+
+// Strict A4 Landscape Container (297mm x 210mm) with Space-like Ambient Backdrop
+function SlideWrapper({
+  children,
+  sectionTitle,
+  categoryBadge,
+  currentPage,
+  totalSlideCount,
+}: {
+  children: React.ReactNode;
+  sectionTitle: string;
+  categoryBadge?: string;
+  currentPage: number;
+  totalSlideCount: number;
+}) {
+  return (
+  <div
+    className="print-landscape-page bg-[#08090d] text-zinc-100 flex flex-col justify-between relative overflow-hidden font-sans border-b border-zinc-800 print:border-b-0"
+    style={{
+      width: "297mm",
+      height: "210mm",
+      minHeight: "210mm",
+      maxHeight: "210mm",
+      padding: "6mm 10mm",
+      boxSizing: "border-box",
+      pageBreakAfter: "always",
+      breakAfter: "page",
+      pageBreakInside: "avoid",
+      breakInside: "avoid",
+      overflow: "hidden",
+    }}
+  >
+    {/* Space-like Cosmic Ambient Glows */}
+    <div className="absolute top-0 right-0 w-[550px] h-[350px] bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.06)_0%,transparent_70%)] pointer-events-none"></div>
+    <div className="absolute bottom-0 left-0 w-[450px] h-[300px] bg-[radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.04)_0%,transparent_70%)] pointer-events-none"></div>
+
+    <div className="relative z-10 flex flex-col h-full justify-between overflow-hidden">
+      <HeaderBar sectionTitle={sectionTitle} categoryBadge={categoryBadge} currentPage={currentPage} totalSlideCount={totalSlideCount} />
+      <div className="flex-1 flex flex-col justify-between overflow-hidden min-h-0">{children}</div>
+      <FooterBar />
+    </div>
+  </div>
+  );
+}
+
+// Universal Balanced Showcase Card Component with Taller 4:3 Image Ratio & Rich Full Content (Zero Ellipsis)
+function ShowcaseCard({
+  proj,
+  accentColor = "amber",
+}: {
+  proj: ProjectItem;
+  accentColor?: "purple" | "emerald" | "amber" | "rose" | "cyan";
+  isDense?: boolean;
+}) {
+  const { language } = useLanguage();
+  const getTitle = (p: ProjectItem) =>
+    language === "zh" && p.titleZh ? p.titleZh : language === "id" && p.titleId ? p.titleId : p.title;
+  const getRole = (p: ProjectItem) =>
+    language === "zh" && p.roleZh ? p.roleZh : language === "id" && p.roleId ? p.roleId : p.role;
+  const getDescription = (p: ProjectItem) =>
+    language === "zh" && p.descriptionZh ? p.descriptionZh : language === "id" && p.descriptionId ? p.descriptionId : p.description;
+  const getHighlights = (p: ProjectItem) =>
+    language === "zh" && p.highlightsZh ? p.highlightsZh : language === "id" && p.highlightsId ? p.highlightsId : p.highlights;
+  const getTechStack = (p: ProjectItem) => {
+    const list =
+      language === "zh" && p.techStackZh
+        ? p.techStackZh
+        : language === "id" && p.techStackId
+        ? p.techStackId
+        : p.techStack;
+    return (list || []).map((tech) => translateTech(tech, language));
+  };
+  const getClient = (p: ProjectItem) =>
+    language === "zh" && p.clientZh ? p.clientZh : p.client || "";
+
+  // Filter out video files (.mp4/.mov) and placeholder paths to get valid static preview image
+  const imageList = (proj.images || []).filter(
+    (img) => !img.endsWith(".mp4") && !img.endsWith(".mov") && !img.includes("placeholder")
+  );
+  const firstImage = imageList[0];
+  const hasImage = Boolean(firstImage);
+  const demoHref = proj.liveUrl || proj.demoLinks?.[0]?.url;
+  const highlightsList = getHighlights(proj);
+
+  const colorMap = {
+    purple: {
+      border: "border-purple-500/30",
+      text: "text-purple-400",
+      link: "text-purple-400 hover:text-purple-300",
+    },
+    emerald: {
+      border: "border-emerald-500/30",
+      text: "text-emerald-400",
+      link: "text-emerald-400 hover:text-emerald-300",
+    },
+    amber: {
+      border: "border-amber-500/30",
+      text: "text-amber-400",
+      link: "text-amber-400 hover:text-amber-300",
+    },
+    rose: {
+      border: "border-rose-500/30",
+      text: "text-rose-400",
+      link: "text-rose-400 hover:text-rose-300",
+    },
+    cyan: {
+      border: "border-cyan-500/30",
+      text: "text-cyan-400",
+      link: "text-cyan-400 hover:text-cyan-300",
+    },
+  };
+  const c = colorMap[accentColor] || colorMap.amber;
+
+  return (
+    <div
+      className={`p-3.5 rounded-xl bg-[#0e0f14]/95 border ${c.border} flex flex-col justify-between shadow-md hover:border-white/20 transition-all h-full`}
+    >
+      <div className="space-y-1.5">
+        {hasImage && firstImage ? (
+          <div className="w-full rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800/80 relative shadow-inner aspect-[4/3] max-h-[165px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={firstImage} alt={getTitle(proj)} className="w-full h-full object-cover" />
+            <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-black/85 backdrop-blur-sm text-[9px] font-mono text-zinc-300 border border-zinc-700 font-bold">
+              {proj.year}
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between pb-1 border-b border-zinc-800/80">
+            <span className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 text-[9px] font-mono border border-zinc-800 font-bold">
+              {proj.year}
+            </span>
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${c.text}`}>
+              {getRole(proj)}
+            </span>
+          </div>
+        )}
+
+        <div>
+          {hasImage && (
+            <div className={`text-[9.5px] font-mono ${c.text} font-bold tracking-wide uppercase`}>
+              {getRole(proj)}
+            </div>
+          )}
+          <h3 className="text-[13px] font-bold text-white mt-0.5 tracking-tight leading-snug">
+            {getTitle(proj)}
+          </h3>
+        </div>
+
+        <p className="text-[10px] text-zinc-300 leading-relaxed font-light">
+          {getDescription(proj)}
+        </p>
+
+        {/* Render Key Highlights fully without truncation */}
+        {highlightsList && highlightsList.length > 0 && (
+          <div className="space-y-1 pt-0.5">
+            {highlightsList.slice(0, 2).map((hl, i) => (
+              <div key={i} className="flex items-start space-x-1.5 text-[9px] text-zinc-300 leading-tight">
+                <span className={`${c.text} font-bold mt-0.5 shrink-0`}>✓</span>
+                <span>{hl}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-1.5 pt-1.5 border-t border-zinc-800/80 mt-1.5">
+        <div className="flex flex-wrap gap-1">
+          {getTechStack(proj).slice(0, 5).map((tech) => (
+            <span
+              key={tech}
+              className="px-1.5 py-0.2 rounded bg-zinc-950 text-zinc-300 text-[8.5px] font-mono border border-zinc-800"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 pt-0.5">
+          <span className="text-zinc-400">{getClient(proj) || "Commercial / Open-Source"}</span>
+          <div className="flex items-center space-x-2 shrink-0">
+            {proj.githubUrl && (
+              <a
+                href={proj.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-1 text-zinc-300 hover:text-white transition-colors font-medium"
+              >
+                <GithubIcon className="w-2.5 h-2.5" />
+                <span>Repo ↗</span>
+              </a>
+            )}
+            {demoHref && (
+              <a
+                href={demoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center space-x-1 font-bold ${c.link} transition-colors`}
+              >
+                <ExternalLink className="w-2.5 h-2.5" />
+                <span>Demo ↗</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PrintableDocument(props: PrintableDocumentProps) {
+  // Export options are accepted for API compatibility; the print layout
+  // currently always renders the full dossier.
+  void props.exportOptions;
   const { language, t } = useLanguage();
 
   // Localization helpers for projects
@@ -90,8 +403,6 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
     return (list || []).map((tech) => translateTech(tech, language));
   };
 
-  const getClient = (p: ProjectItem) =>
-    language === "zh" && p.clientZh ? p.clientZh : p.client || "";
 
   // Localization helpers for experiences & leadership
   const getExpRole = (e: ExperienceItem) =>
@@ -119,8 +430,6 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
 
   const getAwardTitle = (a: AwardItem) =>
     language === "zh" && a.titleZh ? a.titleZh : language === "id" && a.titleId ? a.titleId : a.title;
-  const getAwardDescription = (a: AwardItem) =>
-    language === "zh" && a.descriptionZh ? a.descriptionZh : language === "id" && a.descriptionId ? a.descriptionId : a.description;
 
   const getCertTitle = (c: CertificationItem) =>
     language === "zh" && c.titleZh ? c.titleZh : language === "id" && c.titleId ? c.titleId : c.title;
@@ -315,327 +624,50 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
   const dataChunks = chunkProjects("data", comprehensiveCategoryProjects.data);
   const designChunks = chunkProjects("design", comprehensiveCategoryProjects.design);
 
-  // Exact page counter mapping:
-  let currentSlideCounter = 0;
-  const nextSlideNumber = () => {
-    currentSlideCounter += 1;
-    return currentSlideCounter;
-  };
+  // Exact page numbering, computed purely from chunk lengths
+  // (hero, about, index, then flagship + showcase chunks per category,
+  // then experience/skills/credentials/contact slides).
+  const slideHero = 1;
+  const slideAbout = 2;
+  const slideIndex = 3;
 
-  const slideHero = nextSlideNumber();
-  const slideAbout = nextSlideNumber();
-  const slideIndex = nextSlideNumber();
+  const slideAiFlagship = 4;
+  const slideAiShowcase: number[] = aiChunks.map((_, i) => slideAiFlagship + 1 + i);
 
-  const slideAiFlagship = nextSlideNumber();
-  const slideAiShowcase: number[] = aiChunks.map(() => nextSlideNumber());
-
-  const slideSoftwareFlagship = nextSlideNumber();
-  const slideSoftwareShowcase: number[] = softwareChunks.map(() => nextSlideNumber());
-
-  const slideBusinessFlagship = nextSlideNumber();
-  const slideBusinessShowcase: number[] = businessChunks.map(() => nextSlideNumber());
-
-  const slideDataFlagship = nextSlideNumber();
-  const slideDataShowcase: number[] = dataChunks.map(() => nextSlideNumber());
-
-  const slideDesignFlagship = nextSlideNumber();
-  const slideDesignShowcase: number[] = designChunks.map(() => nextSlideNumber());
-
-  const slideExp1 = nextSlideNumber();
-  const slideExp2 = nextSlideNumber();
-  const slideSkills = nextSlideNumber();
-  const slideCred1 = nextSlideNumber();
-  const slideCred2 = nextSlideNumber();
-  const slideCred3 = nextSlideNumber();
-  const slideContact = nextSlideNumber();
-
-  const totalSlideCount = currentSlideCounter;
-
-  // Header Component (Tightened for A4 Landscape)
-  const HeaderBar = ({
-    sectionTitle,
-    categoryBadge,
-    currentPage,
-  }: {
-    sectionTitle: string;
-    categoryBadge?: string;
-    currentPage: number;
-  }) => (
-    <div className="flex items-center justify-between pb-1.5 border-b border-zinc-800/80 mb-2 shrink-0">
-      <div className="flex items-center space-x-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-        <span className="text-[11px] font-mono tracking-widest text-zinc-300 uppercase font-semibold">
-          JEM ANGKASA WIJAYA
-        </span>
-        <span className="text-zinc-600 font-mono text-[10px]">/</span>
-        <span className="text-[11px] font-mono text-zinc-400 tracking-wide">{sectionTitle}</span>
-        {categoryBadge && (
-          <span className="text-[9px] font-mono px-2 py-0.2 rounded-full bg-amber-400/10 text-amber-400 border border-amber-400/30 uppercase tracking-widest font-semibold ml-1">
-            {categoryBadge}
-          </span>
-        )}
-      </div>
-      <div className="flex items-center space-x-2 font-mono text-[10px]">
-        <span className="text-zinc-500 uppercase tracking-widest">PORTFOLIO DOSSIER</span>
-        <span className="px-2 py-0.5 rounded bg-zinc-800/90 text-amber-400 font-bold border border-amber-400/20">
-          PAGE {String(currentPage).padStart(2, "0")} / {String(totalSlideCount).padStart(2, "0")}
-        </span>
-      </div>
-    </div>
+  const slideSoftwareFlagship = slideAiFlagship + 1 + aiChunks.length;
+  const slideSoftwareShowcase: number[] = softwareChunks.map(
+    (_, i) => slideSoftwareFlagship + 1 + i
   );
 
-  // Footer Component: Verified Clickable Contact Strip (Without redundant Slide XX of 26)
-  const FooterBar = () => (
-    <div className="pt-1.5 border-t border-zinc-800/80 flex items-center justify-between text-[10px] font-mono text-zinc-400 mt-1.5 shrink-0">
-      <div className="flex items-center space-x-1.5 text-zinc-300">
-        <span className="font-semibold text-amber-400">JEM ANGKASA WIJAYA, S.KOM.</span>
-        <span className="text-zinc-600">·</span>
-        <span className="text-zinc-400">Surabaya, Indonesia</span>
-      </div>
-
-      <div className="flex items-center space-x-3 text-[9.5px]">
-        <a
-          href="mailto:jemangkasa.work@gmail.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center space-x-1 text-zinc-300 hover:text-amber-300 transition-colors"
-        >
-          <Mail className="w-3 h-3 text-amber-400" />
-          <span>jemangkasa.work@gmail.com</span>
-        </a>
-        <span className="text-zinc-700">|</span>
-        <a
-          href="https://wa.me/6281273567384"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center space-x-1 text-zinc-300 hover:text-emerald-300 transition-colors"
-        >
-          <Phone className="w-3 h-3 text-emerald-400" />
-          <span>+6281273567384</span>
-        </a>
-        <span className="text-zinc-700">|</span>
-        <a
-          href="https://linkedin.com/in/jem-angkasa-wijaya"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center space-x-1 text-zinc-300 hover:text-sky-300 transition-colors"
-        >
-          <LinkedinIcon className="w-3 h-3 text-sky-400" />
-          <span>/in/jem-angkasa-wijaya</span>
-        </a>
-        <span className="text-zinc-700">|</span>
-        <a
-          href="https://github.com/JAW12"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center space-x-1 text-zinc-300 hover:text-white transition-colors"
-        >
-          <GithubIcon className="w-3 h-3 text-zinc-300" />
-          <span>github.com/JAW12</span>
-        </a>
-        <span className="text-zinc-700">|</span>
-        <a
-          href="https://JAW12.github.io"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center space-x-1 text-zinc-300 hover:text-amber-300 transition-colors"
-        >
-          <Globe className="w-3 h-3 text-amber-400" />
-          <span>JAW12.github.io</span>
-        </a>
-      </div>
-    </div>
+  const slideBusinessFlagship = slideSoftwareFlagship + 1 + softwareChunks.length;
+  const slideBusinessShowcase: number[] = businessChunks.map(
+    (_, i) => slideBusinessFlagship + 1 + i
   );
 
-  // Strict A4 Landscape Container (297mm x 210mm) with Space-like Ambient Backdrop
-  const SlideWrapper = ({
-    children,
-    sectionTitle,
-    categoryBadge,
-    currentPage,
-  }: {
-    children: React.ReactNode;
-    sectionTitle: string;
-    categoryBadge?: string;
-    currentPage: number;
-  }) => (
-    <div
-      className="print-landscape-page bg-[#08090d] text-zinc-100 flex flex-col justify-between relative overflow-hidden font-sans border-b border-zinc-800 print:border-b-0"
-      style={{
-        width: "297mm",
-        height: "210mm",
-        minHeight: "210mm",
-        maxHeight: "210mm",
-        padding: "6mm 10mm",
-        boxSizing: "border-box",
-        pageBreakAfter: "always",
-        breakAfter: "page",
-        pageBreakInside: "avoid",
-        breakInside: "avoid",
-        overflow: "hidden",
-      }}
-    >
-      {/* Space-like Cosmic Ambient Glows */}
-      <div className="absolute top-0 right-0 w-[550px] h-[350px] bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.06)_0%,transparent_70%)] pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-[450px] h-[300px] bg-[radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.04)_0%,transparent_70%)] pointer-events-none"></div>
+  const slideDataFlagship = slideBusinessFlagship + 1 + businessChunks.length;
+  const slideDataShowcase: number[] = dataChunks.map((_, i) => slideDataFlagship + 1 + i);
 
-      <div className="relative z-10 flex flex-col h-full justify-between overflow-hidden">
-        <HeaderBar sectionTitle={sectionTitle} categoryBadge={categoryBadge} currentPage={currentPage} />
-        <div className="flex-1 flex flex-col justify-between overflow-hidden min-h-0">{children}</div>
-        <FooterBar />
-      </div>
-    </div>
+  const slideDesignFlagship = slideDataFlagship + 1 + dataChunks.length;
+  const slideDesignShowcase: number[] = designChunks.map(
+    (_, i) => slideDesignFlagship + 1 + i
   );
 
-  // Universal Balanced Showcase Card Component with Taller 4:3 Image Ratio & Rich Full Content (Zero Ellipsis)
-  const ShowcaseCard = ({
-    proj,
-    accentColor = "amber",
-  }: {
-    proj: ProjectItem;
-    accentColor?: "purple" | "emerald" | "amber" | "rose" | "cyan";
-    isDense?: boolean;
-  }) => {
-    // Filter out video files (.mp4/.mov) and placeholder paths to get valid static preview image
-    const imageList = (proj.images || []).filter(
-      (img) => !img.endsWith(".mp4") && !img.endsWith(".mov") && !img.includes("placeholder")
-    );
-    const firstImage = imageList[0];
-    const hasImage = Boolean(firstImage);
-    const demoHref = proj.liveUrl || proj.demoLinks?.[0]?.url;
-    const highlightsList = getHighlights(proj);
+  const slideExp1 = slideDesignFlagship + 1 + designChunks.length;
+  const slideExp2 = slideExp1 + 1;
+  const slideSkills = slideExp2 + 1;
+  const slideCred1 = slideSkills + 1;
+  const slideCred2 = slideCred1 + 1;
+  const slideCred3 = slideCred2 + 1;
+  const slideContact = slideCred3 + 1;
 
-    const colorMap = {
-      purple: {
-        border: "border-purple-500/30",
-        text: "text-purple-400",
-        link: "text-purple-400 hover:text-purple-300",
-      },
-      emerald: {
-        border: "border-emerald-500/30",
-        text: "text-emerald-400",
-        link: "text-emerald-400 hover:text-emerald-300",
-      },
-      amber: {
-        border: "border-amber-500/30",
-        text: "text-amber-400",
-        link: "text-amber-400 hover:text-amber-300",
-      },
-      rose: {
-        border: "border-rose-500/30",
-        text: "text-rose-400",
-        link: "text-rose-400 hover:text-rose-300",
-      },
-      cyan: {
-        border: "border-cyan-500/30",
-        text: "text-cyan-400",
-        link: "text-cyan-400 hover:text-cyan-300",
-      },
-    };
-    const c = colorMap[accentColor] || colorMap.amber;
-
-    return (
-      <div
-        className={`p-3.5 rounded-xl bg-[#0e0f14]/95 border ${c.border} flex flex-col justify-between shadow-md hover:border-white/20 transition-all h-full`}
-      >
-        <div className="space-y-1.5">
-          {hasImage && firstImage ? (
-            <div className="w-full rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800/80 relative shadow-inner aspect-[4/3] max-h-[165px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={firstImage} alt={getTitle(proj)} className="w-full h-full object-cover" />
-              <div className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-black/85 backdrop-blur-sm text-[9px] font-mono text-zinc-300 border border-zinc-700 font-bold">
-                {proj.year}
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between pb-1 border-b border-zinc-800/80">
-              <span className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 text-[9px] font-mono border border-zinc-800 font-bold">
-                {proj.year}
-              </span>
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${c.text}`}>
-                {getRole(proj)}
-              </span>
-            </div>
-          )}
-
-          <div>
-            {hasImage && (
-              <div className={`text-[9.5px] font-mono ${c.text} font-bold tracking-wide uppercase`}>
-                {getRole(proj)}
-              </div>
-            )}
-            <h3 className="text-[13px] font-bold text-white mt-0.5 tracking-tight leading-snug">
-              {getTitle(proj)}
-            </h3>
-          </div>
-
-          <p className="text-[10px] text-zinc-300 leading-relaxed font-light">
-            {getDescription(proj)}
-          </p>
-
-          {/* Render Key Highlights fully without truncation */}
-          {highlightsList && highlightsList.length > 0 && (
-            <div className="space-y-1 pt-0.5">
-              {highlightsList.slice(0, 2).map((hl, i) => (
-                <div key={i} className="flex items-start space-x-1.5 text-[9px] text-zinc-300 leading-tight">
-                  <span className={`${c.text} font-bold mt-0.5 shrink-0`}>✓</span>
-                  <span>{hl}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-1.5 pt-1.5 border-t border-zinc-800/80 mt-1.5">
-          <div className="flex flex-wrap gap-1">
-            {getTechStack(proj).slice(0, 5).map((tech) => (
-              <span
-                key={tech}
-                className="px-1.5 py-0.2 rounded bg-zinc-950 text-zinc-300 text-[8.5px] font-mono border border-zinc-800"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 pt-0.5">
-            <span className="text-zinc-400">{getClient(proj) || "Commercial / Open-Source"}</span>
-            <div className="flex items-center space-x-2 shrink-0">
-              {proj.githubUrl && (
-                <a
-                  href={proj.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center space-x-1 text-zinc-300 hover:text-white transition-colors font-medium"
-                >
-                  <GithubIcon className="w-2.5 h-2.5" />
-                  <span>Repo ↗</span>
-                </a>
-              )}
-              {demoHref && (
-                <a
-                  href={demoHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex items-center space-x-1 font-bold ${c.link} transition-colors`}
-                >
-                  <ExternalLink className="w-2.5 h-2.5" />
-                  <span>Demo ↗</span>
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
+  const totalSlideCount = slideContact;
 
   return (
     <div id="printable-portfolio-root" className="printable-document-container bg-[#050608] text-white flex flex-col items-center">
       {/* =========================================================================
           SLIDE 01: HERO & EXECUTIVE COVER (MATCHING WEBSITE EDITORIAL CONCEPT)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Executive Cover" currentPage={slideHero}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Executive Cover" currentPage={slideHero}>
         <div className="grid grid-cols-12 gap-6 items-center h-full my-auto">
           {/* Left Column: Headline & Editorial Narrative (7 cols) */}
           <div className="col-span-7 flex flex-col justify-center space-y-3">
@@ -789,7 +821,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 02: ABOUT & SYSTEMS PHILOSOPHY (BALANCED 2-COLUMN DOSSIER)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="About & Systems Philosophy" currentPage={slideAbout}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="About & Systems Philosophy" currentPage={slideAbout}>
         <div className="flex flex-col justify-between h-full py-1 space-y-2">
           {/* Chapter Header Bar matching website */}
           <div className="flex items-baseline justify-between border-b border-zinc-800/80 pb-2">
@@ -900,7 +932,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 03: TABLE OF CONTENTS & INDEX (ACCURATE 26 SLIDES SINKRON)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Table of Contents & Index" currentPage={slideIndex}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Table of Contents & Index" currentPage={slideIndex}>
         <div className="flex flex-col justify-between h-full py-0.5 space-y-2">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -1144,7 +1176,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {(() => {
         const p = flagshipProjects[0];
         return (
-          <SlideWrapper
+          <SlideWrapper totalSlideCount={totalSlideCount}
             sectionTitle="AI & Automation Flagship Project"
             categoryBadge="AI & AUTOMATION"
             currentPage={slideAiFlagship}
@@ -1259,7 +1291,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
           SLIDES 05-06: AI SHOWCASE (CHUNKED BALANCED 4 + 3)
       ========================================================================= */}
       {aiChunks.map((chunk, chunkIdx) => (
-        <SlideWrapper
+        <SlideWrapper totalSlideCount={totalSlideCount}
           key={`ai-chunk-${chunkIdx}`}
           sectionTitle={`AI & Automation Projects Showcase (${chunkIdx + 1}/${aiChunks.length})`}
           categoryBadge="AI & AUTOMATION"
@@ -1286,7 +1318,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {(() => {
         const p = flagshipProjects[1];
         return (
-          <SlideWrapper
+          <SlideWrapper totalSlideCount={totalSlideCount}
             sectionTitle="Software Engineering Flagship Project"
             categoryBadge="SOFTWARE DEVELOPMENT"
             currentPage={slideSoftwareFlagship}
@@ -1399,7 +1431,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
           SLIDES 08-10: SOFTWARE DEV SHOWCASE (CHUNKED 6 + 6 + 7)
       ========================================================================= */}
       {softwareChunks.map((chunk, chunkIdx) => (
-        <SlideWrapper
+        <SlideWrapper totalSlideCount={totalSlideCount}
           key={`software-chunk-${chunkIdx}`}
           sectionTitle={`Software & Full-Stack Projects Showcase (${chunkIdx + 1}/${softwareChunks.length})`}
           categoryBadge="SOFTWARE DEVELOPMENT"
@@ -1426,7 +1458,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {(() => {
         const p = flagshipProjects[2];
         return (
-          <SlideWrapper
+          <SlideWrapper totalSlideCount={totalSlideCount}
             sectionTitle="Business Operations Flagship Project"
             categoryBadge="BUSINESS OPERATIONS"
             currentPage={slideBusinessFlagship}
@@ -1538,7 +1570,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
           SLIDE 12: BUSINESS OPERATIONS SHOWCASE (ALL 6 PROJECTS IN BALANCED 3x2 GRID)
       ========================================================================= */}
       {businessChunks.map((chunk, chunkIdx) => (
-        <SlideWrapper
+        <SlideWrapper totalSlideCount={totalSlideCount}
           key={`business-chunk-${chunkIdx}`}
           sectionTitle="Business Operations Showcase (6 Enterprise Systems)"
           categoryBadge="BUSINESS OPERATIONS"
@@ -1565,7 +1597,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {(() => {
         const p = flagshipProjects[3];
         return (
-          <SlideWrapper
+          <SlideWrapper totalSlideCount={totalSlideCount}
             sectionTitle="Market Research & Data Analysis Flagship Project"
             categoryBadge="MARKET RESEARCH & DATA ANALYSIS"
             currentPage={slideDataFlagship}
@@ -1677,7 +1709,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
           SLIDES 14-15: MARKET RESEARCH & DATA ANALYSIS SHOWCASE (CHUNKED 4 + 3)
       ========================================================================= */}
       {dataChunks.map((chunk, chunkIdx) => (
-        <SlideWrapper
+        <SlideWrapper totalSlideCount={totalSlideCount}
           key={`data-chunk-${chunkIdx}`}
           sectionTitle={`Market Research & Data Analysis Showcase (${chunkIdx + 1}/${dataChunks.length})`}
           categoryBadge="MARKET RESEARCH & DATA ANALYSIS"
@@ -1704,7 +1736,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {(() => {
         const p = flagshipProjects[4];
         return (
-          <SlideWrapper
+          <SlideWrapper totalSlideCount={totalSlideCount}
             sectionTitle="Brand Design & Packaging Flagship Project"
             categoryBadge="MULTIMEDIA BRAND DESIGN"
             currentPage={slideDesignFlagship}
@@ -1816,7 +1848,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
           SLIDES 17-19: MULTIMEDIA BRAND DESIGN SHOWCASE (CHUNKED 6 + 5 + 5)
       ========================================================================= */}
       {designChunks.map((chunk, chunkIdx) => (
-        <SlideWrapper
+        <SlideWrapper totalSlideCount={totalSlideCount}
           key={`design-chunk-${chunkIdx}`}
           sectionTitle={`Brand & Packaging Showcase (${chunkIdx + 1}/${designChunks.length})`}
           categoryBadge="MULTIMEDIA BRAND DESIGN"
@@ -1840,7 +1872,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 20: CAREER TIMELINE (PART 1/2 - 3 EXPERIENCES RICH & COMPLETE)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Professional Career Chronology (1/2)" currentPage={slideExp1}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Professional Career Chronology (1/2)" currentPage={slideExp1}>
         <div className="flex flex-col justify-between h-full py-0.5 space-y-2">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -1912,7 +1944,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 21: CAREER TIMELINE (PART 2/2 - 3 EXPERIENCES RICH & COMPLETE)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Professional Career Chronology (2/2)" currentPage={slideExp2}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Professional Career Chronology (2/2)" currentPage={slideExp2}>
         <div className="flex flex-col justify-between h-full py-0.5 space-y-2">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -2097,7 +2129,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
         ];
 
         return (
-          <SlideWrapper sectionTitle="Core Technical Capabilities (4 Pillars)" currentPage={slideSkills}>
+          <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Core Technical Capabilities (4 Pillars)" currentPage={slideSkills}>
             <div className="flex flex-col h-full py-0.5 space-y-2">
               {/* Header matching web Chapter Style */}
               <div className="flex items-baseline justify-between border-b border-zinc-800/80 pb-1.5">
@@ -2218,7 +2250,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 23: CREDENTIALS PART 1 - FORMAL EDUCATION & EXCELLENCE HONORS
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Credentials Part 1 · Formal Education & Honors" currentPage={slideCred1}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Credentials Part 1 · Formal Education & Honors" currentPage={slideCred1}>
         <div className="flex flex-col justify-between h-full py-0.5 space-y-2">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -2387,7 +2419,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 24: CREDENTIALS PART 2 - LEADERSHIP & STUDENT ORGANIZATIONS (COMPLETE 6 FULL CARDS)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Credentials Part 2 · Leadership & Student Organizations" currentPage={slideCred2}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Credentials Part 2 · Leadership & Student Organizations" currentPage={slideCred2}>
         <div className="flex flex-col justify-between h-full py-0.5 space-y-1.5">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -2645,7 +2677,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 25: CREDENTIALS PART 3 - CERTIFICATIONS (TOP GRID) & TRILINGUAL (BOTTOM HORIZONTAL STRIP)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Credentials Part 3 · Certifications & Trilingual Mastery" currentPage={slideCred3}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Credentials Part 3 · Certifications & Trilingual Mastery" currentPage={slideCred3}>
         <div className="flex flex-col justify-between h-full py-0.5 space-y-2">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -2760,7 +2792,7 @@ export function PrintableDocument({ exportOptions: _exportOptions }: PrintableDo
       {/* =========================================================================
           SLIDE 26: DIRECT ENGAGEMENT & CLOSING (COMBINED FINAL CONTACT SLIDE)
       ========================================================================= */}
-      <SlideWrapper sectionTitle="Direct Engagement & Closing" currentPage={slideContact}>
+      <SlideWrapper totalSlideCount={totalSlideCount} sectionTitle="Direct Engagement & Closing" currentPage={slideContact}>
         <div className="flex flex-col justify-around items-center h-full py-2 text-center">
           <div className="space-y-1.5">
             <div className="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono text-[10.5px] border border-emerald-500/30">

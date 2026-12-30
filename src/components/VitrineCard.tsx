@@ -44,16 +44,11 @@ export function VitrineCard({
     setIsHovered(false);
   }, []);
 
-  const glowBorderRgba =
-    glowColor === "crimson"
-      ? "rgba(220, 38, 38, 0.45)"
-      : glowColor === "white"
-      ? "rgba(255, 255, 255, 0.35)"
-      : "rgba(212, 175, 55, 0.45)";
 
   return (
     <div
       ref={cardRef}
+      data-glow-color={glowColor}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}

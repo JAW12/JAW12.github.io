@@ -27,15 +27,10 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  Play,
-  Pause,
-  Disc,
-  Volume2,
-  VolumeX,
-  Music,
 } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { ProjectAudioVitrine } from "@/components/ProjectAudioVitrine";
+import { useMounted } from "@/hooks/useMounted";
 
 interface CategoryShowcaseClientProps {
   ecosystemId: string;
@@ -75,21 +70,13 @@ function isVideoAsset(src: string): boolean {
 
 function ProjectMediaVitrine({ project }: { project: ProjectItem }) {
   const { language } = useLanguage();
-
-  if (project.audioTracks && project.audioTracks.length > 0) {
-    return <ProjectAudioVitrine project={project} />;
-  }
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const mounted = useMounted();
 
   const validImgs = (project.images || []).filter(
     (img) => typeof img === "string" && img.trim().length > 0
   );
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const hasMultiple = validImgs.length > 1;
 
@@ -106,8 +93,10 @@ function ProjectMediaVitrine({ project }: { project: ProjectItem }) {
       document.body.style.overflow = "hidden";
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") setIsLightboxOpen(false);
-        if (e.key === "ArrowLeft") handlePrev();
-        if (e.key === "ArrowRight") handleNext();
+        if (e.key === "ArrowLeft")
+          setActiveIdx((prev) => (prev === 0 ? validImgs.length - 1 : prev - 1));
+        if (e.key === "ArrowRight")
+          setActiveIdx((prev) => (prev === validImgs.length - 1 ? 0 : prev + 1));
       };
       window.addEventListener("keydown", handleKeyDown);
       return () => {
@@ -116,6 +105,10 @@ function ProjectMediaVitrine({ project }: { project: ProjectItem }) {
       };
     }
   }, [isLightboxOpen, validImgs.length]);
+
+  if (project.audioTracks && project.audioTracks.length > 0) {
+    return <ProjectAudioVitrine project={project} />;
+  }
 
   if (validImgs.length === 0) {
     return <CleanProjectMediaPlaceholder project={project} />;
@@ -447,7 +440,7 @@ function CategoryShowcaseInner({ ecosystemId }: CategoryShowcaseClientProps) {
                       0{idx + 1} / 0{allProjects.length}
                     </span>
                     <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest hidden sm:inline font-semibold">
-                      // {categoryName.toUpperCase()}
+                      {'// '}{categoryName.toUpperCase()}
                     </span>
                   </div>
 

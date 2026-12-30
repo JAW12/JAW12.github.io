@@ -23,7 +23,7 @@ export function MouseSpotlight() {
 
     const handleMouseMove = (e: MouseEvent) => {
       immediatePos.current = { x: e.clientX, y: e.clientY };
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
 
       const target = e.target as HTMLElement | null;
       if (target) {

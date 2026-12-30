@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { Sparkles, ArrowUpRight, GraduationCap, Bot, ShieldCheck, LineChart } from "lucide-react";
+import { Sparkles, GraduationCap, Bot, ShieldCheck, LineChart } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { InteractiveTiltCard } from "@/components/InteractiveTiltCard";
 

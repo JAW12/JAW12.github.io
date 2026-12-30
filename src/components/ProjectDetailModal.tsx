@@ -11,6 +11,7 @@ import { X, ExternalLink, ChevronLeft, ChevronRight, Maximize2, ShieldCheck, Ter
 import { GithubIcon } from "@/components/icons";
 import { ProjectLightboxViewer } from "@/components/ProjectLightboxViewer";
 import { ProjectAudioVitrine } from "@/components/ProjectAudioVitrine";
+import { useMounted } from "@/hooks/useMounted";
 
 interface ProjectDetailModalProps {
   project: ProjectItem | null;
@@ -21,15 +22,18 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
   const { language } = useLanguage();
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
-  const [mounted, setMounted] = useState<boolean>(false);
+  const mounted = useMounted();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Reset the carousel when a different project is opened
+  // (adjust-state-during-render pattern instead of setState in an effect).
+  const [prevProjectId, setPrevProjectId] = useState<string | null>(null);
+  if ((project?.id ?? null) !== prevProjectId) {
+    setPrevProjectId(project?.id ?? null);
+    setActiveImageIndex(0);
+  }
 
   useEffect(() => {
     if (project) {
-      setActiveImageIndex(0);
       document.body.style.overflow = "hidden";
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape" && !lightboxOpen) onClose();

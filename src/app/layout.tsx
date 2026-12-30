@@ -49,6 +49,9 @@ export const metadata: Metadata = {
     "Portfolio",
   ],
   authors: [{ name: "Jem Angkasa Wijaya" }],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -59,9 +62,10 @@ export const metadata: Metadata = {
       "S.Kom. iSTTS GPA 4.00/4.00 · Next.js, Laravel, AI Automation, Quant Research. View my production portfolio of 30+ projects.",
     images: [
       {
-        url: "/assets/avatar/profile-quarter.webp",
+        url: "/assets/avatar/og-image.jpg",
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "Jem Angkasa Wijaya — Portfolio",
       },
     ],
@@ -71,7 +75,7 @@ export const metadata: Metadata = {
     title: "Jem Angkasa Wijaya | Full-Stack Developer & AI Systems",
     description:
       "S.Kom. iSTTS GPA 4.00/4.00 · Next.js, Laravel, AI Automation. View my portfolio.",
-    images: ["/assets/avatar/profile-quarter.webp"],
+    images: ["/assets/avatar/og-image.jpg"],
   },
   robots: {
     index: true,

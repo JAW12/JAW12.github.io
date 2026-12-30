@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
 import { translations, Language, TranslationContent } from "@/data/translations";
 
 interface LanguageContextType {
@@ -12,19 +12,36 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
+const STORAGE_KEY = "jem_portfolio_lang";
+const CHANGE_EVENT = "jem-portfolio-lang-change";
 
-  useEffect(() => {
-    const saved = localStorage.getItem("jem_portfolio_lang") as Language;
-    if (saved === "id" || saved === "en" || saved === "zh") {
-      setLanguage(saved);
-    }
-  }, []);
+function subscribe(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getSnapshot(): Language {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return saved === "id" || saved === "zh" ? saved : "en";
+}
+
+function getServerSnapshot(): Language {
+  return "en";
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  // localStorage is an external store: read it via useSyncExternalStore
+  // instead of syncing it into state from an effect. The server snapshot
+  // keeps static prerendering in English, matching previous behavior.
+  const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const handleSetLanguage = (lang: Language) => {
-    setLanguage(lang);
-    localStorage.setItem("jem_portfolio_lang", lang);
+    localStorage.setItem(STORAGE_KEY, lang);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   };
 
   const toggleLanguage = () => {

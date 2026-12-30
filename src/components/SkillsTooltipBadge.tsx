@@ -13,7 +13,6 @@ interface SkillsTooltipBadgeProps {
 
 export function SkillsTooltipBadge({
   name,
-  category,
   verificationLevel = "Production Standard",
   yearsOfUsage = "3+ Years",
   icon,

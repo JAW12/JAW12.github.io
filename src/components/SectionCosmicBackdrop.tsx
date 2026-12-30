@@ -22,7 +22,6 @@ interface SectionCosmicBackdropProps {
 
 export function SectionCosmicBackdrop({
   variant,
-  activeServiceIndex = 0,
   className = "",
 }: SectionCosmicBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -36,8 +35,6 @@ export function SectionCosmicBackdrop({
   // Specialized Parallax hooks for heightened optical depth
   const slowParallax = useTransform(scrollYProgress, [0, 1], [-40, 50]);
   const mediumParallax = useTransform(scrollYProgress, [0, 1], [-80, 90]);
-  const deepParallax = useTransform(scrollYProgress, [0, 1], [-120, 140]);
-  const reverseParallax = useTransform(scrollYProgress, [0, 1], [50, -50]);
   const earthParallax = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const milkyWayParallax = useTransform(scrollYProgress, [0, 1], [0, 60]);
 

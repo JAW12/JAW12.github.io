@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "@/context/LanguageContext";
+import { useMounted } from "@/hooks/useMounted";
 import {
   X,
   Printer,
@@ -17,7 +18,6 @@ import {
   Package,
   Layers,
   FileText,
-  Sparkles,
 } from "lucide-react";
 
 export type ExportTrack = "all" | "it" | "business" | "multimedia" | "compact";
@@ -48,12 +48,8 @@ export function PdfExportModal({
   setExportOptions,
 }: PdfExportModalProps) {
   const { language, t } = useLanguage();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [showAdvancedCustomizer, setShowAdvancedCustomizer] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (isOpen) {

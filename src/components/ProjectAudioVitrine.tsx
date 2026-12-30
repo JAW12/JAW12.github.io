@@ -22,12 +22,18 @@ export function ProjectAudioVitrine({ project, className = "" }: ProjectAudioVit
 
   const activeTrack = tracks[currentTrackIdx] || tracks[0];
 
-  useEffect(() => {
-    // Reset state when project changes
+  // Reset playback state when the project changes
+  // (adjust-state-during-render pattern instead of setState in an effect).
+  const [prevProjectId, setPrevProjectId] = useState(project.id);
+  if (project.id !== prevProjectId) {
+    setPrevProjectId(project.id);
     setCurrentTrackIdx(0);
     setIsPlaying(false);
     setCurrentTime(0);
     setDuration(0);
+  }
+
+  useEffect(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;

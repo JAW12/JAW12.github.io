@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { FileText, Download, ArrowUpRight, Loader2 } from "lucide-react";
+import { FileText, Download, Loader2 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { usePortfolioPdfAvailability } from "@/hooks/usePortfolioPdfAvailability";
 

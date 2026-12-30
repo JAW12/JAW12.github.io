@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { useMounted } from "@/hooks/useMounted";
 import {
   flagshipProjects,
   categoryEcosystems,
@@ -178,11 +179,7 @@ function ProjectMediaCarousel({
   const validImages = images.filter((img) => typeof img === "string" && img.trim().length > 0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const hasMultiple = validImages.length > 1;
 
@@ -224,8 +221,10 @@ function ProjectMediaCarousel({
       document.body.style.overflow = "hidden";
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") setIsLightboxOpen(false);
-        if (e.key === "ArrowLeft") handlePrev();
-        if (e.key === "ArrowRight") handleNext();
+        if (e.key === "ArrowLeft")
+          setCurrentIndex((prev) => (prev === 0 ? validImages.length - 1 : prev - 1));
+        if (e.key === "ArrowRight")
+          setCurrentIndex((prev) => (prev === validImages.length - 1 ? 0 : prev + 1));
       };
       window.addEventListener("keydown", handleKeyDown);
       return () => {
@@ -664,7 +663,7 @@ export function FeaturedProjectsSection() {
                         0{idx + 1}
                       </span>
                       <span className="font-mono text-xs text-[#ebdca4] uppercase tracking-widest font-semibold">
-                        // {ecosystem
+                        {"// "}{ecosystem
                           ? language === "id"
                             ? ecosystem.categoryNameId
                             : language === "zh"
